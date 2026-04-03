@@ -2,17 +2,14 @@ package org.chatfieldrobotics.scouting
 
 import android.content.Context
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize // Added this!
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonDefaults.buttonColors
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -41,20 +38,6 @@ val Context.dataStore by preferencesDataStore(name = "settings")
 val SCOUTER_NAME = stringPreferencesKey("scouter_name")
 val TEAM_NUMBER = stringPreferencesKey("team_number")
 
-
-
-//suspend fun saveName(context: Context, name: String) {
-//    context.dataStore.edit { settings ->
-//        settings[SCOUTER_NAME] = name
-//    }
-//}
-//
-//suspend fun saveNumber(context: Context, name: String) {
-//    context.dataStore.edit { settings ->
-//        settings[TEAM_NUMBER] = name
-//    }
-//}
-
 @Composable
 fun Homepage(navController: NavController) {
     val context = LocalContext.current
@@ -62,28 +45,25 @@ fun Homepage(navController: NavController) {
     var teamInput by remember { mutableStateOf("") }
     var scoutInput by remember { mutableStateOf("") }
 
-
+    // FIXED: Combined the DataStore loading into one block
     LaunchedEffect(Unit) {
-        // We go to the dataStore, grab the first value we find,
-        // and set our text box to that value!
         val preferences = context.dataStore.data.first()
+
+        // 1. Update the local text boxes
         teamInput = preferences[TEAM_NUMBER] ?: ""
-    }
-    LaunchedEffect(Unit) {
-        // We go to the dataStore, grab the first value we find,
-        // and set our text box to that value!
-        val preferences = context.dataStore.data.first()
         scoutInput = preferences[SCOUTER_NAME] ?: ""
-    }
 
+        // 2. CRITICAL: Immediately update global AppState so the
+        // MatchScoring page knows who is logged in without them needing to click 'Save'
+        if (teamInput.isNotEmpty()) AppState.teamNumber = teamInput
+        if (scoutInput.isNotEmpty()) AppState.scouterName = scoutInput
+    }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(Color(bgColor))
-
     ) {
-
 
         Box(
             modifier = Modifier
@@ -101,10 +81,7 @@ fun Homepage(navController: NavController) {
 
             Button(
                 onClick = { navController.navigate("settings") },
-                colors = buttonColors(
-                    containerColor = Color(buttonColor)
-                ),
-                // Pins it vertically centered, but on the far right
+                colors = buttonColors(containerColor = Color(buttonColor)),
                 modifier = Modifier.align(Alignment.CenterEnd)
             ) {
                 Text("Settings")
@@ -120,29 +97,31 @@ fun Homepage(navController: NavController) {
                 .padding(16.dp)
         ) {
 
+            // --- TEAM NUMBER SECTION ---
             OutlinedTextField(
                 value = teamInput,
-                onValueChange = { teamInput = it }, // Updates the screen as you type
+                onValueChange = { teamInput = it },
                 label = { Text("Team Number") },
                 modifier = Modifier.fillMaxWidth()
             )
             Spacer(modifier = Modifier.height(16.dp))
             Button(
                 onClick = {
-                    // Launch a coroutine to save in the background
                     scope.launch {
                         context.dataStore.edit { settings ->
                             settings[TEAM_NUMBER] = teamInput
                         }
                     }
+                    // FIXED: Update the global team state, NOT the scouter name!
+                    AppState.teamNumber = teamInput
                 },
-                colors = buttonColors(
-                    containerColor = Color(buttonColor)
-                ),
+                colors = buttonColors(containerColor = Color(buttonColor)),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text("Save Team")
             }
+
+            // --- SCOUTER NAME SECTION ---
             OutlinedTextField(
                 value = scoutInput,
                 onValueChange = { scoutInput = it },
@@ -157,17 +136,14 @@ fun Homepage(navController: NavController) {
                             settings[SCOUTER_NAME] = scoutInput
                         }
                     }
+                    // FIXED: Tell AppState the new scouter name!
+                    AppState.scouterName = scoutInput
                 },
-                colors = buttonColors(
-                    containerColor = Color(buttonColor)
-                ),
-                modifier = Modifier
-                    .fillMaxWidth()
-
+                colors = buttonColors(containerColor = Color(buttonColor)),
+                modifier = Modifier.fillMaxWidth()
             ) {
                 Text("Save Name")
             }
         }
     }
 }
-

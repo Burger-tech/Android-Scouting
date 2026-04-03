@@ -19,7 +19,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -57,11 +56,11 @@ fun Settings() {
                 .padding(16.dp)
         ) {
             Text(
-                text = "Settings",
+                text = "Settings:",
                 color = Color.White,
                 fontSize = 32.sp,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.align(Alignment.Center)
+                textAlign = TextAlign.Right,
+//                modifier = Modifier.align(Alignment.Right)
             )
         }
 
