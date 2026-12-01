@@ -2,10 +2,20 @@ package org.chatfieldrobotics.scouting.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-val Purple80 = Color(0xFFD0BCFF)
-val PurpleGrey80 = Color(0xFFCCC2DC)
-val Pink80 = Color(0xFFEFB8C8)
+// Slate dashboard palette derived from the supplied scouting UI reference.
+val ResonanceBlack = Color(0xFF1D2229)
+val ResonanceBlackSoft = Color(0xFF222831)
+val ResonanceCard = Color(0xFF2D343D)
+val ResonanceCardHover = Color(0xFF363F4A)
+val ResonanceLine = Color(0xFF3B4551)
 
-val Purple40 = Color(0xFF6650a4)
-val PurpleGrey40 = Color(0xFF625b71)
-val Pink40 = Color(0xFF7D5260)
+val ResonanceAccent = Color(0xFF619EC0)
+val ResonanceAccentDark = Color(0xFF2E4657)
+
+val ResonanceSilver = Color(0xFFC7D0DA)
+val ResonanceText = Color(0xFFF4F6F8)
+val ResonanceMuted = Color(0xFF8A94A0)
+val ResonanceWarning = Color(0xFFE8BF6A)
+val ResonanceSuccess = Color(0xFF6EE7B7)
+val RedAlliance = Color(0xFFE06C75)
+val BlueAlliance = Color(0xFF6CA0DC)

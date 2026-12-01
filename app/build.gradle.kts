@@ -15,15 +15,46 @@ android {
         applicationId = "org.chatfieldrobotics.scouting"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        // CI passes -PappVersion=1.2.3 from the release tag. versionCode is derived so
+        // every tagged release is an upgrade over the previous one.
+        val appVersion = (project.findProperty("appVersion") as String?) ?: "1.0.0"
+        val parts = appVersion.split('.').map { it.toIntOrNull() ?: 0 } + listOf(0, 0, 0)
+        versionCode = parts[0] * 10000 + parts[1] * 100 + parts[2]
+        versionName = appVersion
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        // Release key: same keystore everywhere so GitHub releases can update tablets
+        // in place. CI supplies it via env vars; locally it falls back to the debug key.
+        create("release") {
+            val ks = System.getenv("RELEASE_KEYSTORE")
+            if (ks != null) {
+                storeFile = file(ks)
+                storePassword = System.getenv("RELEASE_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("RELEASE_KEY_ALIAS")
+                keyPassword = System.getenv("RELEASE_KEY_PASSWORD")
+            } else {
+                val debug = signingConfigs.getByName("debug")
+                storeFile = debug.storeFile
+                storePassword = debug.storePassword
+                keyAlias = debug.keyAlias
+                keyPassword = debug.keyPassword
+            }
+        }
+    }
+
     buildTypes {
-        release {
+        debug {
+            // Keep debug builds unobfuscated for fast iteration, but release is
+            // fully shrunk so the tablets run a small, optimized APK.
             isMinifyEnabled = false
+        }
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            signingConfig = signingConfigs.getByName("release")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -36,6 +67,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = false
     }
     packaging {
         resources {
@@ -55,10 +87,10 @@ dependencies {
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
-    implementation(libs.androidx.compose.material3)
+    implementation("androidx.compose.material:material-icons-core")
     implementation(libs.androidx.compose.foundation.layout)
-    implementation(libs.androidx.databinding.compiler)
     implementation(libs.androidx.material3)
+    implementation("androidx.profileinstaller:profileinstaller:1.4.1")
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
@@ -68,6 +100,5 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     implementation("androidx.navigation:navigation-compose:2.9.7")
     implementation("androidx.datastore:datastore-preferences:1.2.1")
-    implementation("com.couchbase.lite:couchbase-lite-android-ktx:3.1.0")
 
 }
